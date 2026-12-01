@@ -14,8 +14,8 @@ Time budget: about 25 minutes of demos in total. Times per demo are targets, not
 | 5 | Run a PR, close the loop                     | TBD  | 5:00 | PR build pre-installed            |
 | 6 | Test Bicep with C# (PR #20574)               | TBD  | 3:30 | Recording                         |
 | 7 | Modules that are not deployments (PR #20563) | TBD  | 4:00 | Recording                         |
+| 8 | Guards that Bicep understands (PR #20611)    | TBD  | 4:00 | Recording                         |
 
-Demos 6 and 7 were added on 27 Nov and are **not** in the 25 minutes yet. Swap them in for something, or trim elsewhere. Demo 7 is an open PR that needs only the CLI, so it can take the place of Demo 5.
 
 ---
 
@@ -62,6 +62,7 @@ $env:AZURE_RESOURCE_GROUP  = "rg-backstage-bicep-demo"
 - [ ] Demo 5: PR build installed in a separate folder, PR open in the browser.
 - [ ] Demo 6: `./setup.ps1` run in `06-dotnet-tests`, then `dotnet test` run once (downloads the pinned CLI, restores NuGet packages).
 - [ ] Demo 7: PR build installed in `~/.bicep-pr`, alias `bicep-pr` set in the demo terminal, `deploymentModules` is `false` in `07-deployment-modules/bicepconfig.json`.
+- [ ] Demo 8: PR build installed in `~/.bicep-flow`, alias `bicep-flow` set in the demo terminal, `conditionalFlowAnalysis` is `false` in `08-flow-analysis/bicepconfig.json`.
 - [ ] Terminal font 20pt+, VS Code zoom 2-3, notifications off, light-on-dark theme matching the deck.
 - [ ] Recordings of every demo on the laptop **and** on a USB stick.
 
@@ -408,6 +409,97 @@ Set `deploymentModules` back to `false`.
 - Run `bicep-pr`, not `bicep`. Other versions ignore the flag silently: `show-modules.ps1` then shows regular deployments in both runs and nothing fails.
 - Do not deploy the result on stage. The feature needs an ARM preview. We never deployed it, so "does not count toward 800" is what the PR says, not something we measured. Say it that way.
 - The PR is a draft: output, API version and error messages can change with any push. Re-run 7.3 and 7.4 in the week before the talk if you install a newer build.
+
+**Fallback:** recording.
+
+---
+
+## Demo 8: Guards that Bicep understands (`08-flow-analysis`)
+
+PR **#20611** extends the experimental flag `conditionalFlowAnalysis`. With it, Bicep uses the condition around an expression to narrow types inside it: after `if (!empty(x))`, a `string?` is a `string`. The PR adds `!empty()` guards, guards on properties of an object, tagged unions and unions of literals.
+
+Checked 30 Nov: the PR is **open**, mergeable and not reviewed yet, so it is in no nightly. Verified with the PR build `0.49.66 (e164b3121b)` from run 46312882456. The first half of the feature (PR #20531) merged on 25 Nov and is in the nightly from Setup. Check the status the week before: if #20611 merged, use a build of main and tell it as "merged last week".
+
+Compile only. No Azure login, no deployment.
+
+### 8.1 Setup (before the talk, not on stage)
+
+```powershell
+iex "& { $(irm https://aka.ms/bicep/nightly-cli.ps1) } -RunId 46312882456 -BinaryPath $HOME\.bicep-flow"
+Set-Alias bicep-flow "$HOME\.bicep-flow\bicep.exe"
+bicep-flow --version
+```
+
+**Expect:** `Bicep CLI version 0.49.66 (e164b3121b)`.
+
+- `-Branch antmarti/flow-analysis-value-constraints` does not work: the live tests fail, so the branch has no green build. Use `-RunId`.
+- This is a different build than `bicep-pr` from Demo 7. Keep both.
+- The alias only lives in that terminal. Set it in the terminal you demo from.
+- The artifact is kept until 27 Feb 2027.
+
+### 8.2 The problem (45s)
+
+Open `diagnostics.bicep` in VS Code. The Marketplace extension shows two squiggles inside the `if (!empty(...))`.
+
+**Say:** "I check that the workspace ID is not empty. One line further, Bicep tells me it might be null. Who has typed an exclamation mark to make that go away? That exclamation mark is a promise to the compiler, and nobody checks whether you keep it."
+
+### 8.3 Flag off, flag on (1:30)
+
+```powershell
+cd 08-flow-analysis
+./show-diagnostics.ps1
+```
+
+**Expect:** four rows, 10 warnings and 1 error in total: `BCP321 x2`, `BCP318, use-safe-access`, `BCP187 x5` and `BCP036, BCP318`.
+
+Name the four cases while the table is on screen, one sentence each: something optional, a settings object with a switch, either-or settings, a feature only some SKUs have. "The last one does not even compile."
+
+In `bicepconfig.json` set `conditionalFlowAnalysis` to `true`. Run `./show-diagnostics.ps1` again.
+
+**Expect:** the same four rows, all zeros. The first line says `conditionalFlowAnalysis: on`.
+
+**Point to make:** "I did not touch a Bicep file. Eleven complaints about correct code, gone. And the template that comes out is the same, byte for byte: this flag changes what the compiler says, not what you deploy."
+
+### 8.4 One case up close (45 s)
+
+Open `tiers.bicep`. Show `param sku 'Basic' | 'Standard' | 'Premium'`, the module condition `if (sku != 'Basic')` and `sku: sku`. Then `modules/topics.bicep`: `param sku 'Standard' | 'Premium'`.
+
+**Say:** "Service Bus has no topics on Basic. So my topics module does not accept Basic, and I only call it when the SKU is not Basic. Today that is an error and you write `any(sku)`. With the flag, Bicep takes Basic out of the type inside the `if`."
+
+If there is time, `encryption.bicep`: the customer-managed key as a tagged union.
+
+### 8.5 What breaks (1:00)
+
+Flag still on:
+
+```powershell
+./show-diagnostics.ps1 -File inverted-guard.bicep -Detailed
+```
+
+**Expect:** `BCP070` as an **error** on line 9 and `BCP321` as a warning on line 14.
+
+**Point to make:** "Same parameter, guard the wrong way around. Without the flag this file gets the exact warning that my correct file got, so the warning told me nothing. With the flag the correct file is quiet and this one fails the build. That is the real gain: the warnings that are left mean something."
+
+Be ready for the question about line 14: `empty()` is also true for `''`, so Bicep cannot conclude the value is null. It stays a warning.
+
+### 8.6 Close the loop (45 s)
+
+Open the PR in the browser and say what you would write. Found while building this demo:
+
+1. Sample 2 in the PR description still gives a `use-safe-access` warning, although the description says the samples compile with no diagnostics.
+2. `sku == 'Standard' || sku == 'Premium'` does not narrow, `sku != 'Basic'` does (`limits.bicep`). The allow-list is the safer one to write.
+3. A guard behind a variable does not narrow (`limits.bicep`). The PR lists it as not covered.
+4. Reading a union property in the wrong branch is a `BCP187` warning that says the type definition may be inaccurate. The same mistake with a null check is an error.
+
+Do not post live unless you mean it.
+
+Set `conditionalFlowAnalysis` back to `false`.
+
+**Watch out:**
+- Run it with `bicep-flow`. Stable ignores the flag silently: the script prints a warning and the table stays the same. The nightly knows the flag and clears only 2 of the 11: check the version in the first line of the output.
+- The squiggles in VS Code do not go away with the Marketplace extension. Either say "that is the stable language server", or install the VSIX of the PR (`nightly-vsix.ps1 -RunId 46312882456`) and show hover and completions on `encryption.` as well. The editor part was **not** rehearsed: try it before you decide.
+- On stable `0.49.2` the first table shows 6 and not 11, because stable does not check property access on tagged unions at all. Main does. If somebody in the room runs along on stable, that is the difference.
+- The PR is days old and not reviewed: diagnostics and limits can change with any push. Re-run 8.3 and 8.5 in the week before the talk if you install a newer build.
 
 **Fallback:** recording.
 
