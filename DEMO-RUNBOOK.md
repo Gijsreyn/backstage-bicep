@@ -43,6 +43,8 @@ bash <(curl -Ls https://aka.ms/bicep/nightly-vsix.sh)
 - Roll back with `az bicep install` and by reinstalling the extension from the Marketplace.
 
 > **Checked 27 Nov: the default nightly is stale.** The install scripts take the last *green* build of main, and main has been red since 18 Nov (the live tests fail on `Az CLI login`). Without arguments you get the 17 Nov build, which has no `file:` support, so Demo 1 fails with BCP189. The red builds still publish their artifacts, so pass a run ID from the Actions tab instead: `-RunId 45710333592` (25 Nov, `0.49.60`) builds `01-fresh-on-main` fine. Check again in the week before the talk whether main is green.
+>
+> **Checked 2 Dec: main is green again.** Without arguments you get a current build of main, which is what Demo 1 and Demo 8 need. Do not use the run ID above for Demo 8.
 
 ### 2. Checklist
 
@@ -62,7 +64,7 @@ $env:AZURE_RESOURCE_GROUP  = "rg-backstage-bicep-demo"
 - [ ] Demo 5: PR build installed in a separate folder, PR open in the browser.
 - [ ] Demo 6: `./setup.ps1` run in `06-dotnet-tests`, then `dotnet test` run once (downloads the pinned CLI, restores NuGet packages).
 - [ ] Demo 7: PR build installed in `~/.bicep-pr`, alias `bicep-pr` set in the demo terminal, `deploymentModules` is `false` in `07-deployment-modules/bicepconfig.json`.
-- [ ] Demo 8: PR build installed in `~/.bicep-flow`, alias `bicep-flow` set in the demo terminal, `conditionalFlowAnalysis` is `false` in `08-flow-analysis/bicepconfig.json`.
+- [ ] Demo 8: `bicep` is a current nightly of main (see 8.1), `conditionalFlowAnalysis` is `false` in `08-flow-analysis/bicepconfig.json`.
 - [ ] Terminal font 20pt+, VS Code zoom 2-3, notifications off, light-on-dark theme matching the deck.
 - [ ] Recordings of every demo on the laptop **and** on a USB stick.
 
@@ -418,24 +420,24 @@ Set `deploymentModules` back to `false`.
 
 PR **#20611** extends the experimental flag `conditionalFlowAnalysis`. With it, Bicep uses the condition around an expression to narrow types inside it: after `if (!empty(x))`, a `string?` is a `string`. The PR adds `!empty()` guards, guards on properties of an object, tagged unions and unions of literals.
 
-Checked 30 Nov: the PR is **open**, mergeable and not reviewed yet, so it is in no nightly. Verified with the PR build `0.49.66 (e164b3121b)` from run 46312882456. The first half of the feature (PR #20531) merged on 25 Nov and is in the nightly from Setup. Check the status the week before: if #20611 merged, use a build of main and tell it as "merged last week".
+The PR is **merged**: the feature is on main and in the nightly, behind the flag. It is not in a release yet. Verified with the build of main `0.49.78 (83a0a046f7)`.
 
 Compile only. No Azure login, no deployment.
 
 ### 8.1 Setup (before the talk, not on stage)
 
+The nightly from Setup is enough. No separate build needed.
+
 ```powershell
-iex "& { $(irm https://aka.ms/bicep/nightly-cli.ps1) } -RunId 46312882456 -BinaryPath $HOME\.bicep-flow"
-Set-Alias bicep-flow "$HOME\.bicep-flow\bicep.exe"
-bicep-flow --version
+bicep --version
+cd 08-flow-analysis
+./show-diagnostics.ps1
 ```
 
-**Expect:** `Bicep CLI version 0.49.66 (e164b3121b)`.
+**Expect:** a build of main, and a table with 10 warnings and 1 error (see 8.3).
 
-- `-Branch antmarti/flow-analysis-value-constraints` does not work: the live tests fail, so the branch has no green build. Use `-RunId`.
-- This is a different build than `bicep-pr` from Demo 7. Keep both.
-- The alias only lives in that terminal. Set it in the terminal you demo from.
-- The artifact is kept until 27 Feb 2027.
+- `show-diagnostics.ps1` uses `bicep` when there is no `bicep-flow` command.
+- An older nightly knows the flag and clears only part of the diagnostics, without any error. If 8.3 does not end in zeros with the flag on, install the nightly again.
 
 ### 8.2 The problem (45s)
 
@@ -484,22 +486,21 @@ Be ready for the question about line 14: `empty()` is also true for `''`, so Bic
 
 ### 8.6 Close the loop (45 s)
 
-Open the PR in the browser and say what you would write. Found while building this demo:
+The PR is merged, so feedback goes into a new issue. Say what you would write. Found while building this demo:
 
-1. Sample 2 in the PR description still gives a `use-safe-access` warning, although the description says the samples compile with no diagnostics.
-2. `sku == 'Standard' || sku == 'Premium'` does not narrow, `sku != 'Basic'` does (`limits.bicep`). The allow-list is the safer one to write.
-3. A guard behind a variable does not narrow (`limits.bicep`). The PR lists it as not covered.
-4. Reading a union property in the wrong branch is a `BCP187` warning that says the type definition may be inaccurate. The same mistake with a null check is an error.
+1. `sku == 'Standard' || sku == 'Premium'` does not narrow, `sku != 'Basic'` does (`limits.bicep`). The allow-list is the safer one to write.
+2. A guard behind a variable does not narrow (`limits.bicep`). The docs list it as not covered.
+3. Reading a union property in the wrong branch is a `BCP187` warning that says the type definition may be inaccurate. The same mistake with a null check is an error.
 
 Do not post live unless you mean it.
 
 Set `conditionalFlowAnalysis` back to `false`.
 
 **Watch out:**
-- Run it with `bicep-flow`. Stable ignores the flag silently: the script prints a warning and the table stays the same. The nightly knows the flag and clears only 2 of the 11: check the version in the first line of the output.
-- The squiggles in VS Code do not go away with the Marketplace extension. Either say "that is the stable language server", or install the VSIX of the PR (`nightly-vsix.ps1 -RunId 46312882456`) and show hover and completions on `encryption.` as well. The editor part was **not** rehearsed: try it before you decide.
+- Run it with the nightly. Stable ignores the flag silently: the script prints a warning and the table stays the same.
+- The squiggles in VS Code do not go away with the Marketplace extension. Either say "that is the stable language server", or use the nightly VSIX from Setup and show hover and completions on `encryption.` as well. The editor part was **not** rehearsed: try it before you decide.
 - On stable `0.49.2` the first table shows 6 and not 11, because stable does not check property access on tagged unions at all. Main does. If somebody in the room runs along on stable, that is the difference.
-- The PR is days old and not reviewed: diagnostics and limits can change with any push. Re-run 8.3 and 8.5 in the week before the talk if you install a newer build.
+- The feature is experimental: diagnostics and limits can change with any build of main. Re-run 8.3 and 8.5 in the week before the talk if you install a newer nightly.
 
 **Fallback:** recording.
 

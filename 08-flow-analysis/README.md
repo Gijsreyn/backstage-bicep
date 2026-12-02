@@ -1,10 +1,9 @@
 # Demo 8: guards that Bicep understands
 
-Try an open pull request on the Bicep repo: [PR #20611](https://github.com/Azure/bicep/pull/20611) extends the experimental feature `conditionalFlowAnalysis`. With the flag on, Bicep reads the condition around an expression and uses it to work out what a value can be inside it. After `if (!empty(workspaceId))`, the workspace ID is a `string` and no longer a `string | null`.
+Try a feature that is merged on main: [PR #20611](https://github.com/Azure/bicep/pull/20611) extends the experimental feature `conditionalFlowAnalysis`. With the flag on, Bicep reads the condition around an expression and uses it to work out what a value can be inside it. After `if (!empty(workspaceId))`, the workspace ID is a `string` and no longer a `string | null`.
 
 > [!INFO]
-> The PR is open and not reviewed yet (checked 30 Nov 2026). It is not on main and not in any release or nightly. You need the build of the PR itself.
-> The first half of the feature, [PR #20531](https://github.com/Azure/bicep/pull/20531), merged on 25 Nov and is in the nightly. Step 3 shows how far that one gets you.
+> The feature is on main and in the nightly, behind an experimental flag. It is not in a release yet.
 > Compile only: no Azure login, nothing is deployed.
 
 ## Why this is helpful
@@ -44,15 +43,17 @@ Each scenario is a file in this folder. None of them is specific to the resource
 
 You need PowerShell 7 and the GitHub CLI (`gh auth login` done).
 
-Install the build of the PR next to your normal Bicep. `-Branch` does not work here, because the live tests fail on the branch and the installer only takes green builds. Use the run ID:
+Install the nightly from main next to your normal Bicep:
 
 ```powershell
-iex "& { $(irm https://aka.ms/bicep/nightly-cli.ps1) } -RunId 46312882456 -BinaryPath $HOME\.bicep-flow"
+iex "& { $(irm https://aka.ms/bicep/nightly-cli.ps1) } -BinaryPath $HOME\.bicep-flow"
 Set-Alias bicep-flow "$HOME\.bicep-flow\bicep.exe"
 bicep-flow --version
 ```
 
-Expected: `Bicep CLI version 0.49.66 (e164b3121b)`. The alias only lives in the current terminal. It is a different build than `bicep-pr` from Demo 7, so both can stay installed.
+Expected: a build of main, for example `Bicep CLI version 0.49.78 (83a0a046f7)`. The alias only lives in the current terminal.
+
+If the `bicep` on your PATH is already a current nightly, skip the install: `show-diagnostics.ps1` uses `bicep` when there is no `bicep-flow`.
 
 ### 1. Today: four correct files, eleven complaints
 
@@ -64,7 +65,7 @@ cd 08-flow-analysis
 ```
 
 ```text
-Bicep 0.49.66 (e164b3121b), conditionalFlowAnalysis: off
+Bicep 0.49.78 (83a0a046f7), conditionalFlowAnalysis: off
 
 File                   Errors Warnings Codes
 ----                   ------ -------- -----
@@ -83,7 +84,7 @@ Ten warnings and one error, on code that does what it should. `tiers.bicep` does
 In `bicepconfig.json`, set `conditionalFlowAnalysis` to `true` and run the script again:
 
 ```text
-Bicep 0.49.66 (e164b3121b), conditionalFlowAnalysis: on
+Bicep 0.49.78 (83a0a046f7), conditionalFlowAnalysis: on
 
 File                   Errors Warnings Codes
 ----                   ------ -------- -----
@@ -134,19 +135,21 @@ output topicIds string[] = sku != 'Basic' ? topics.outputs.topicIds : [] // was 
 
 The same works the other way around. For `param environment 'dev' | 'test' | 'prod'`, the guard `environment != 'dev' && environment != 'test'` proves that a resource with `if (environment == 'prod')` is deployed.
 
-### 3. What you already have without the PR
+Guards also work on the outputs of a module, for a module that returns something optional:
 
-Run the same files, flag on, with other builds. Pass the CLI with `-Bicep`:
+```bicep
+output dnsRecord string = storage.outputs.privateIpAddress != null
+  ? 'A ${split(storage.outputs.privateIpAddress, '.')[3]}' // was BCP321
+  : 'none'
+```
 
-| Build                                         | Flag on gives you | What is left                                                    |
-|-----------------------------------------------|-------------------|-----------------------------------------------------------------|
-| Stable `0.49.2`                               | Nothing           | The flag is not known and is ignored without a message          |
-| Nightly `0.49.60` (run 45710333592, Demo 1)   | 2 of 11 gone      | `!empty()`, the settings object, the union and the SKU error    |
-| PR build `0.49.66`                            | 11 of 11 gone     | Nothing                                                         |
+There is no file for that one in this folder.
 
-The nightly has the first half of the feature: null checks with `!= null`, and guards that repeat a condition on a parameter. That removes one warning in `private-endpoint.bicep` and one in `tiers.bicep`. None of the four files comes out clean without this PR.
+### 3. The same files on stable
 
-One thing to know about stable: it reports 6 diagnostics for these files, not 11. Stable does not check property access on a tagged union at all. `encryption.keyVaultUrl`, with a typo, compiles without a message. Main does check it, and warns on every access, also the correct ones. So the five `BCP187` warnings are on their way to you with or without this PR, and this PR is what makes the correct ones go away.
+The flag only exists on main. Stable `0.49.2` ignores it without a message: the table stays the same, and `show-diagnostics.ps1` warns you that the CLI does not know the flag. To see it, pass the stable CLI with `-Bicep`.
+
+Stable also reports 6 diagnostics for these files, not 11. It does not check property access on a tagged union at all. `encryption.keyVaultUrl`, with a typo, compiles without a message. Main does check it, and warns on every access, also the correct ones. So the five `BCP187` warnings are on their way to you with the next release, and this flag is what makes the correct ones go away.
 
 ### 4. What you deploy does not change
 
@@ -196,7 +199,7 @@ So turning the flag on can fail a build that passes today. It fails on code that
 
 ### 6. What still warns
 
-`limits.bicep` has two guards that this PR does not follow yet:
+`limits.bicep` has two guards that Bicep does not follow yet:
 
 ```powershell
 ./show-diagnostics.ps1 -File limits.bicep -Detailed
@@ -212,31 +215,30 @@ The output is the same with the flag off and on.
 - **A guard behind a variable.** `var sendDiagnostics = !empty(x)` followed by `sendDiagnostics ? ... : ...` does not narrow `x`. Write the check out where you use it.
 - **An allow-list with `||`.** `if (sku == 'Standard' || sku == 'Premium')` does not narrow `sku`. `if (sku != 'Basic')` does, see `tiers.bicep`.
 
-The PR lists more: `=~`, `contains()`, `length()` and indexes such as `items[0]` are not followed either.
+The docs list more: `=~`, `contains()`, `length()` and indexes such as `items[0]` are not followed either.
 
 ### 7. In the editor (optional)
 
-The PR also changes hover and completions. This needs the VS Code extension from the same run:
+The feature also changes hover and completions. This needs the nightly VS Code extension:
 
 ```powershell
-iex "& { $(irm https://aka.ms/bicep/nightly-vsix.ps1) } -RunId 46312882456"
+iex "& { $(irm https://aka.ms/bicep/nightly-vsix.ps1) }"
 ```
 
-Reload the window, set the flag to `true` and open `encryption.bicep`. According to the PR:
+Reload the window, set the flag to `true` and open `encryption.bicep`. According to the docs:
 
 - Hover shows the narrowed type at a guarded reference. Try `encryption` inside the `'Microsoft.Keyvault'` branch, and `sku` inside the module in `tiers.bicep`.
 - Typing `encryption.` inside that branch offers `keyVaultUri`, `keyName` and `identityResourceId`. Outside a guard it only offers `keySource`.
 
 This step was not checked for this demo. The CLI steps above were. Roll back by reinstalling the Bicep extension from the Marketplace.
 
-## Feedback worth giving on the PR
+## Feedback worth giving
 
-Found while building this demo, on build `0.49.66 (e164b3121b)`:
+The PR is merged, so this goes into a new issue on the Bicep repo. Found while building this demo:
 
-1. **Sample 2 in the PR description is not free of diagnostics.** The description says each sample compiles with no diagnostics. Sample 2 still gives `use-safe-access` on `network.bastionSubnetPrefix != null` in the resource condition. Writing `network.?bastionSubnetPrefix` fixes it, which is what `private-endpoint.bicep` does.
-2. **Reading a property in the wrong branch is only a warning.** In `encryption.bicep`, change the last line to `encryption.keySource == 'Microsoft.Storage' ? encryption.keyName : ...`. You get `BCP187`, a warning that ends with "although it might still be valid. If this is a resource type definition inaccuracy, report it". For a type you wrote yourself, behind a guard that proves the property is not there, that text is wrong. The same mistake with a null check is an error (step 5).
-3. **The allow-list is the safer way to write a SKU check, and it is the one that does not work.** `sku == 'Standard' || sku == 'Premium'` keeps working when a fourth SKU is added. `sku != 'Basic'` lets the new one through. The PR lists `||` as not covered yet. Say how much of your code is written that way.
-4. **Guards behind a variable.** Same: listed as not covered. If your modules name their conditions (`var deployDiagnostics = ...`), say so on the PR. That is how the next half gets its priority.
+1. **Reading a property in the wrong branch is only a warning.** In `encryption.bicep`, change the last line to `encryption.keySource == 'Microsoft.Storage' ? encryption.keyName : ...`. You get `BCP187`, a warning that ends with "although it might still be valid. If this is a resource type definition inaccuracy, report it". For a type you wrote yourself, behind a guard that proves the property is not there, that text is wrong. The same mistake with a null check is an error (step 5).
+2. **The allow-list is the safer way to write a SKU check, and it is the one that does not work.** `sku == 'Standard' || sku == 'Premium'` keeps working when a fourth SKU is added. `sku != 'Basic'` lets the new one through. The docs list `||` as not covered yet. Say how much of your code is written that way.
+3. **Guards behind a variable.** Same: listed as not covered. If your modules name their conditions (`var deployDiagnostics = ...`), say so. That is how the next part gets its priority.
 
 ## Files
 
@@ -249,20 +251,20 @@ Found while building this demo, on build `0.49.66 (e164b3121b)`:
 | `tiers.bicep`            | Scenario 4: a union of SKU names, a guard that takes one out      |
 | `modules/topics.bicep`   | The module for scenario 4. Takes `'Standard'` or `'Premium'` only |
 | `inverted-guard.bicep`   | Two wrong guards. One becomes an error with the flag on           |
-| `limits.bicep`           | Two guards the PR does not follow yet                             |
+| `limits.bicep`           | Two guards Bicep does not follow yet                              |
 | `show-diagnostics.ps1`   | Lints the files and counts the diagnostics per file               |
 
 ## Watch out
 
-- **Use the PR build.** Stable ignores the flag without a message. `show-diagnostics.ps1` uses `bicep-flow` when that command exists, otherwise `bicep`, and warns when the flag is on but the CLI does not know it. The nightly knows the flag and only does part of it: check the version in the first line of the output.
-- **VS Code shows the "before".** With the Marketplace extension the squiggles stay, whatever the flag says. That is the stable language server, not the PR.
+- **Use a current nightly from main.** Stable ignores the flag without a message. `show-diagnostics.ps1` uses `bicep-flow` when that command exists, otherwise `bicep`, and warns when the flag is on but the CLI does not know it. If step 2 does not end in zeros, your nightly is too old: install it again.
+- **VS Code shows the "before".** With the Marketplace extension the squiggles stay, whatever the flag says. That is the stable language server, not the nightly.
 - **The declared types do not change.** `param sku` is still `'Basic' | 'Standard' | 'Premium'` everywhere outside the guard. Only references inside a guarded place are narrowed.
-- **Do not delete your `!` operators yet.** The flag is experimental and the PR is not merged. Try it on a branch.
+- **Do not delete your `!` operators yet.** The flag is experimental and in no release. Try it on a branch.
 - Set the flag back to `false` when you are done.
 
 ## More
 
 - [DEMO-RUNBOOK.md](../DEMO-RUNBOOK.md), "Demo 8": the on-stage script.
-- [Issue #16564](https://github.com/Azure/bicep/issues/16564) and [issue #11293](https://github.com/Azure/bicep/issues/11293): the two requests this PR closes.
-- The PR adds a section on `conditionalFlowAnalysis` to `docs/experimental-features.md` in the Bicep repo, with the full list of guards and limits.
+- [Issue #16564](https://github.com/Azure/bicep/issues/16564) and [issue #11293](https://github.com/Azure/bicep/issues/11293): the two requests this PR closed.
+- [`conditionalFlowAnalysis` in the Bicep docs](https://github.com/Azure/bicep/blob/main/docs/experimental-features.md#conditionalflowanalysis): the full list of guards and limits.
 - [Tagged union data type](https://learn.microsoft.com/azure/azure-resource-manager/bicep/data-types#tagged-union-data-type) in the Bicep docs.

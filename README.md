@@ -14,7 +14,7 @@ Demos for **Backstage Bicep**.
 | `05-run-a-pr`           | Install a PR build, try it, comment                                                   | Run a PR (Demo 5)                             | No                    | PR build                                                      |
 | `06-dotnet-tests`       | C# tests on evaluated Bicep with `Azure.Bicep.Testing.Framework` (PR #20574)          | No slide yet (Demo 6)                         | No                    | No, but the NuGet package comes from a CI build (`setup.ps1`) |
 | `07-deployment-modules` | `deploymentModules`: modules as `Microsoft.Resources/deployments/modules` (PR #20563) | No slide yet (Demo 7)                         | No                    | PR build                                                      |
-| `08-flow-analysis`      | `conditionalFlowAnalysis`: guards that narrow types, four real-life cases (PR #20611) | No slide yet (Demo 8)                         | No                    | PR build                                                      |
+| `08-flow-analysis`      | `conditionalFlowAnalysis`: guards that narrow types, four real-life cases (PR #20611) | No slide yet (Demo 8)                         | No                    | Yes                                                           |
 
 Each demo folder has its own `bicepconfig.json` with only the flags that demo needs, so flags never leak between demos.
 
