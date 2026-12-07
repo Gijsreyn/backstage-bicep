@@ -6,7 +6,7 @@ using Bicep.Testing.Framework;
 
 namespace Backstage.Tests;
 
-// Demo 6: assert on what Bicep *would* deploy. No Azure login, no deployment.
+// Demo 5: assert on what Bicep *would* deploy. No Azure login, no deployment.
 [TestClass]
 public sealed class StorageTests
 {

@@ -1,4 +1,4 @@
-// Demo 6: the Bicep under test. Reuses the storage module from Demo 4.
+// Demo 5: the Bicep under test. Reuses the storage module from Demo 4.
 
 param prefix string
 

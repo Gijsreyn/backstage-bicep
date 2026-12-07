@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Demo 6 setup: fetch Azure.Bicep.Testing.Framework from a CI build of Azure/bicep.
+  Demo 5 setup: fetch Azure.Bicep.Testing.Framework from a CI build of Azure/bicep.
 
 .DESCRIPTION
   The package was merged in PR #20574 (21 Nov 2026) and is not on nuget.org until the next

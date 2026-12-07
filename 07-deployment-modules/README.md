@@ -98,7 +98,7 @@ All modules now live under one root deployment, so a module name has to be uniqu
 Found while building this demo, on build `0.49.62 (affa4f3351)`:
 
 1. **The BCP122 message is misleading.** It says "this same name and this same scope", but the two modules in `same-name.bicep` have different scopes. With the flag on, the scope no longer matters, and the message should say so.
-2. **`bicep snapshot` no longer resolves module outputs.** The predicted resources are the same with the flag off and on (6 storage accounts), but the output `storageIds` changes from real resource IDs into an unresolved `[createArray(reference(...))]` expression. Tests that assert on outputs, like the ones in Demo 6 could, would fail.
+2. **`bicep snapshot` no longer resolves module outputs.** The predicted resources are the same with the flag off and on (6 storage accounts), but the output `storageIds` changes from real resource IDs into an unresolved `[createArray(reference(...))]` expression. Tests that assert on outputs, like the ones in Demo 5 could, would fail.
 
 ## Files
 

@@ -1,4 +1,4 @@
-// Demo 5: try PR #18790 (extract to module) on this file.
+// Demo 6: try PR #18790 (extract to module) on this file.
 // Select the two resources below in VS Code and use the extract-to-module refactoring.
 
 param location string = resourceGroup().location
