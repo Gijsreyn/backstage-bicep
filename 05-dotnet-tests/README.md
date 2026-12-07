@@ -1,4 +1,4 @@
-# Demo 6: test Bicep with C#
+# Demo 5: test Bicep with C#
 
 Unit tests for Bicep, written in C#, that run in about 2 seconds and deploy nothing.
 
@@ -14,7 +14,7 @@ No feature flag, no Azure login and no subscription are needed.
 You need the .NET 10 SDK, PowerShell 7 and the GitHub CLI (`gh auth login` done).
 
 ```powershell
-cd 06-dotnet-tests
+cd 05-dotnet-tests
 ./setup.ps1
 dotnet test --logger "console;verbosity=normal"
 ```
@@ -145,4 +145,4 @@ This is a cheap way to find out whether a new Bicep version changes what you dep
 ## More
 
 - [Package guide in the Bicep repo](https://github.com/Azure/bicep/blob/main/src/Bicep.Testing.Framework/PACKAGE.md): the full API, including outputs, external inputs and management group scope.
-- [DEMO-RUNBOOK.md](../DEMO-RUNBOOK.md), "Demo 6": the on-stage script.
+- [DEMO-RUNBOOK.md](../DEMO-RUNBOOK.md), "Demo 5": the on-stage script.

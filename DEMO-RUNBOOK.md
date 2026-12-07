@@ -11,8 +11,8 @@ Time budget: about 25 minutes of demos in total. Times per demo are targets, not
 | 2 | Feature flags in action                      | TBD  | 7:00 | Recording, pre-deployed stack     |
 | 3 | Bicep without Azure                          | TBD  | 4:00 | Recording                         |
 | 4 | Commands without a flag                      | TBD  | 4:00 | Pre-generated README and snapshot |
-| 5 | Run a PR, close the loop                     | TBD  | 5:00 | PR build pre-installed            |
-| 6 | Test Bicep with C# (PR #20574)               | TBD  | 3:30 | Recording                         |
+| 5 | Test Bicep with C# (PR #20574)               | TBD  | 3:30 | Recording                         |
+| 6 | Run a PR, close the loop                     | TBD  | 5:00 | PR build pre-installed            |
 | 7 | Modules that are not deployments (PR #20563) | TBD  | 4:00 | Recording                         |
 | 8 | Guards that Bicep understands (PR #20611)    | TBD  | 4:00 | Recording                         |
 
@@ -61,8 +61,8 @@ $env:AZURE_RESOURCE_GROUP  = "rg-backstage-bicep-demo"
 
 - [ ] Extensions for Demo 3 restored once on venue Wi-Fi (or hotspot): `bicep restore 03-local-deploy/main.bicep`.
 - [ ] Demo 4: `main.snapshot.json` generated (step 4.2) so `--mode validate` has a baseline.
-- [ ] Demo 5: PR build installed in a separate folder, PR open in the browser.
-- [ ] Demo 6: `./setup.ps1` run in `06-dotnet-tests`, then `dotnet test` run once (downloads the pinned CLI, restores NuGet packages).
+- [ ] Demo 5: `./setup.ps1` run in `05-dotnet-tests`, then `dotnet test` run once (downloads the pinned CLI, restores NuGet packages).
+- [ ] Demo 6: PR build installed in a separate folder, PR open in the browser.
 - [ ] Demo 7: PR build installed in `~/.bicep-pr`, alias `bicep-pr` set in the demo terminal, `deploymentModules` is `false` in `07-deployment-modules/bicepconfig.json`.
 - [ ] Demo 8: `bicep` is a current nightly of main (see 8.1), `conditionalFlowAnalysis` is `false` in `08-flow-analysis/bicepconfig.json`.
 - [ ] Terminal font 20pt+, VS Code zoom 2-3, notifications off, light-on-dark theme matching the deck.
@@ -172,7 +172,7 @@ bicep test tests/main.test.bicep
 
 **Expect:** `prodNaming` and `devNaming` pass, `failingNaming` fails on `nameIsLowercase`. No Azure login needed.
 
-**Point to make:** "Beyond bicep test: the official .NET package (PR #20574) and Anthony Martin's community bicep-testing." Demo 6 shows that package live.
+**Point to make:** "Beyond bicep test: the official .NET package (PR #20574) and Anthony Martin's community bicep-testing." Demo 5 shows that package live.
 
 ### 2.4 Teardown
 
@@ -252,54 +252,30 @@ bicep snapshot main.bicepparam --mode validate
 
 ---
 
-## Demo 5: Run a PR, close the loop (`05-run-a-pr`)
-
-Suggested PR: **#18790, extract to module** (still open on 21 Nov 2026). Check the status the week before. If it merged, pick another open PR from slide 18.
-
-1. Open the PR on `github.com/Azure/bicep/pulls`. Show the branch name and the Checks tab.
-2. Install the PR build (do it **before** the talk, show the command on stage):
-
-```powershell
-iex "& { $(irm https://aka.ms/bicep/nightly-cli.ps1) } -Branch <pr-branch-name>"
-iex "& { $(irm https://aka.ms/bicep/nightly-vsix.ps1) } -Branch <pr-branch-name>"
-```
-
-For a PR from a fork: copy the run ID from the Checks tab and use `-RunId <id>` instead of `-Branch`.
-
-3. Open `05-run-a-pr/main.bicep`, select `plan` and `site`, and use the extract-to-module refactoring.
-
-**Expect:** a new module file with the parameters lifted automatically, and a module reference in `main.bicep`.
-
-4. Close the loop: open the PR's comment box and say what you'd write: what worked, what didn't. Do not post live unless you mean it.
-
-**If the PR build does not install:** the CI artifact may have expired or the build failed. Show the recording, and use it as a point: "this is exactly why you try it before it ships."
-
----
-
-## Demo 6: Test Bicep with C# (`06-dotnet-tests`)
+## Demo 5: Test Bicep with C# (`05-dotnet-tests`)
 
 PR **#20574** adds `Azure.Bicep.Testing.Framework`: a NuGet package that asks the Bicep CLI for a snapshot and lets you assert on the evaluated resources from MSTest, xUnit or NUnit. Merged 21 Nov 2026, experimental, **not on nuget.org** until the next release. No feature flag, no Azure login, needs the .NET 10 SDK.
 
 Verified 27 Nov with package `0.49.60-g024037d6a7` from run 45710333592, against CLI 0.49.2 (pinned), 0.47.16 and the 25 Nov build of main.
 
-### 6.1 Setup (before the talk, not on stage)
+### 5.1 Setup (before the talk, not on stage)
 
 ```powershell
-cd 06-dotnet-tests
+cd 05-dotnet-tests
 ./setup.ps1      # about 180 MB from GitHub Actions, needs gh
 dotnet test      # first run downloads CLI 0.49.2 to ~/.bicep/bin
 ```
 
 `setup.ps1` takes the newest build of main that has the `bicep-nupkg-any` artifact and copies two packages into `./packages`. `nuget.config` uses that folder as a feed. To pin a build: `./setup.ps1 -RunId <id>`.
 
-### 6.2 Where the package comes from (30 s)
+### 5.2 Where the package comes from (30 s)
 
 1. Show the PR in the browser: 1,386 lines added, from a branch called `agents/bicep-testing-library-creation`, with review rounds that read `@copilot address feedback`. Agent-assisted work on the Bicep repo itself, which is a nice aside if there is time.
 2. Show `nuget.config` and the `packages` folder.
 
 **Say:** "This package is not on NuGet. Search for it and you get nothing. It is in every build of main though, as a workflow artifact. Same trick as the nightly CLI, one folder further."
 
-### 6.3 Green run (1:30)
+### 5.3 Green run (1:30)
 
 1. Show `infra/main.bicep`: two storage accounts from the Demo 4 module, a `dev` and a `prod` parameter file.
 2. Show `StorageTests.cs`. Walk through `Every_storage_account_is_locked_down` only: get a snapshot, select by resource type, read properties with a JSON Pointer.
@@ -313,7 +289,7 @@ dotnet test --logger "console;verbosity=normal"
 
 **Point to make:** "Twenty milliseconds per test, because it is one Bicep process answering over JSON-RPC. `uniqueString()` and `take()` are already evaluated: I am asserting on the real storage account name, and nothing has been deployed."
 
-### 6.4 Break it (1:00)
+### 5.4 Break it (1:00)
 
 1. In `infra/prod.bicepparam` change `skuName` to `'Standard_LRS'`.
 2. Run `dotnet test`.
@@ -324,7 +300,7 @@ dotnet test --logger "console;verbosity=normal"
 
 **Point to make:** "In Demo 4 the same change gave us a snapshot diff. A diff tells you that something changed. A test tells you what is not allowed to change. And unlike `bicep test`, this needs no feature flag and runs in the test runner your pipeline already has."
 
-### 6.5 Mention only
+### 5.5 Mention only
 
 - The tests pin CLI `0.49.2`, so the result does not depend on what is installed. Set `BICEP_CLI_PATH` to run the same tests against the nightly: a cheap way to find out whether the next release changes what you deploy.
 - Limits to be honest about: these are predictions, not what the resource provider returns. Values only known at deployment time stay unresolved expressions. The package is experimental and its API may break in any release.
@@ -332,10 +308,34 @@ dotnet test --logger "console;verbosity=normal"
 **Watch out:**
 - `dotnet test` needs nuget.org for MSTest and `Azure.Deployments.Core`. Run it once in setup so everything is in the local cache.
 - Workflow artifacts expire. If `setup.ps1` finds nothing, pass a newer `-RunId`. Keep a copy of the two `.nupkg` files with the recordings.
-- If v0.50 ships before 8 Dec the package will be on nuget.org and `Version="*-*"` picks it up from there. Then change the story in 6.2 to "two weeks ago you had to take this from CI".
-- Read the Bicep files from the source folder, not from `bin`: the tests do this with `[CallerFilePath]`, so the edit in 6.4 needs no rebuild step.
+- If v0.50 ships before 8 Dec the package will be on nuget.org and `Version="*-*"` picks it up from there. Then change the story in 5.2 to "two weeks ago you had to take this from CI".
+- Read the Bicep files from the source folder, not from `bin`: the tests do this with `[CallerFilePath]`, so the edit in 5.4 needs no rebuild step.
 
 **Fallback:** recording.
+
+---
+
+## Demo 6: Run a PR, close the loop (`06-run-a-pr`)
+
+Suggested PR: **#18790, extract to module** (still open on 21 Nov 2026). Check the status the week before. If it merged, pick another open PR from slide 18.
+
+1. Open the PR on `github.com/Azure/bicep/pulls`. Show the branch name and the Checks tab.
+2. Install the PR build (do it **before** the talk, show the command on stage):
+
+```powershell
+iex "& { $(irm https://aka.ms/bicep/nightly-cli.ps1) } -Branch <pr-branch-name>"
+iex "& { $(irm https://aka.ms/bicep/nightly-vsix.ps1) } -Branch <pr-branch-name>"
+```
+
+For a PR from a fork: copy the run ID from the Checks tab and use `-RunId <id>` instead of `-Branch`.
+
+3. Open `06-run-a-pr/main.bicep`, select `plan` and `site`, and use the extract-to-module refactoring.
+
+**Expect:** a new module file with the parameters lifted automatically, and a module reference in `main.bicep`.
+
+4. Close the loop: open the PR's comment box and say what you'd write: what worked, what didn't. Do not post live unless you mean it.
+
+**If the PR build does not install:** the CI artifact may have expired or the build failed. Show the recording, and use it as a point: "this is exactly why you try it before it ships."
 
 ---
 
