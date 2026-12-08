@@ -124,6 +124,24 @@ The other 4 tests still pass. Change the value back afterwards.
 
 The same kind of change in Demo 4 produced a snapshot diff. A diff tells you that something changed. A test tells you what is not allowed to change.
 
+## How this differs from `bicep test`
+
+Demo 2 has unit tests too, with `bicep test`. They answer a different question:
+
+- **`bicep test`** asks: is my logic right? You write a rule as an `assert` inside the Bicep file, and a test file gives it parameters.
+- **These tests** ask: is what comes out right? You look at the resources the file would deploy, from the outside.
+
+|                        | `bicep test` (Demo 2)                                         | These tests (Demo 5)                                     |
+|------------------------|---------------------------------------------------------------|----------------------------------------------------------|
+| What it checks         | Rules you wrote as `assert` in the Bicep file                 | The resources the file would deploy, modules included    |
+| Where the check lives  | In the Bicep file, plus a `.test.bicep` file with the inputs  | In a C# project. The Bicep file is not touched           |
+| Feature flag           | `testFramework` and `assertions`                              | None                                                     |
+| The compiled template  | Gets `asserts` and an experimental language version           | Unchanged                                                |
+| What you need          | Only the Bicep CLI                                            | The .NET SDK and an experimental NuGet package           |
+| Good for               | Naming rules, the right region per environment                | "Every storage account is locked down", in every module  |
+
+They work together. A naming rule belongs next to the naming logic, as an `assert`. A rule about the result, such as "prod is zone redundant", belongs in a test that reads the result. And because these tests need no flag in the file you deploy, they are the ones you can use on production templates today.
+
 ## Run against another Bicep version
 
 By default the tests pin Bicep CLI `0.49.2`, so the result does not depend on what is installed on the machine. Set `BICEP_CLI_PATH` to run the same tests against another build, for example the nightly:

@@ -1,0 +1,117 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="dotnet-test-flow" name="Test flow">
+    <mxGraphModel dx="1300" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1300" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- The whole flow -->
+        <mxCell id="offline" value="No Azure" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#F3FAF4;strokeColor=#5B9A68;fontColor=#3B6B45;fontSize=14;fontStyle=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="40" width="770" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="azure" value="Azure" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#F1F6FC;strokeColor=#4A7FB8;fontColor=#2F5C8C;fontSize=14;fontStyle=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="830" y="40" width="390" height="170" as="geometry" />
+        </mxCell>
+
+        <mxCell id="write" value="Write" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=18;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="50" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="unit" value="&lt;b&gt;bicep test&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;the rules&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=17;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="240" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="dotnet" value="&lt;b&gt;dotnet test&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;the resources&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5B9A68;strokeColor=#3B6B45;strokeWidth=2;fontSize=17;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="430" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="pr" value="Pull request" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=18;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="620" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="whatif" value="what-if" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A7FB8;strokeWidth=2;fontSize=18;fontColor=#1B2A3A;" vertex="1" parent="1">
+          <mxGeometry x="860" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="deploy" value="Deploy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A7FB8;strokeWidth=2;fontSize=18;fontColor=#1B2A3A;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="write" target="unit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="unit" target="dotnet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="dotnet" target="pr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="pr" target="whatif">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="whatif" target="deploy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="loop" value="fails" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#B5533C;dashed=1;curved=1;fontSize=13;fontColor=#B5533C;labelBackgroundColor=#F3FAF4;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="dotnet" target="write">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="500" y="72" />
+              <mxPoint x="120" y="72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Detail: what happens inside dotnet test -->
+        <mxCell id="detail" value="Inside dotnet test" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#FAFAF7;strokeColor=#8A8F86;fontColor=#4D5A52;fontSize=14;fontStyle=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="270" width="1200" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="zoom" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#8A8F86;dashed=1;dashPattern=2 4;exitX=0.5;exitY=1;entryX=0.4;entryY=0;" edge="1" parent="1" source="dotnet" target="detail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bicepfile" value="&lt;b&gt;main.bicep&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;the code under test&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=16;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="50" y="325" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="params" value="&lt;b&gt;dev / prod .bicepparam&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;the inputs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=16;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="50" y="430" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cli" value="&lt;b&gt;Bicep CLI&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;snapshot, no deploy&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5B9A68;strokeColor=#3B6B45;strokeWidth=2;fontSize=16;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="320" y="377" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="resources" value="&lt;b&gt;Resources&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;real names and SKUs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=16;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="560" y="377" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="tests" value="&lt;b&gt;StorageTests.cs&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;asserts in C#&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=16;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="800" y="377" width="170" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pass1" value="✓ locked down" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF5EC;strokeColor=#5B9A68;strokeWidth=2;fontSize=15;fontColor=#2E5A39;" vertex="1" parent="1">
+          <mxGeometry x="1025" y="310" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pass2" value="✓ valid names" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF5EC;strokeColor=#5B9A68;strokeWidth=2;fontSize=15;fontColor=#2E5A39;" vertex="1" parent="1">
+          <mxGeometry x="1025" y="375" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="fail" value="✗ prod not ZRS&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;build fails&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBECE8;strokeColor=#B5533C;strokeWidth=2;fontSize=15;fontColor=#8E3B28;" vertex="1" parent="1">
+          <mxGeometry x="1025" y="440" width="170" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d1" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;exitX=1;exitY=0.5;entryX=0;entryY=0.3;" edge="1" parent="1" source="bicepfile" target="cli">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;exitX=1;exitY=0.5;entryX=0;entryY=0.7;" edge="1" parent="1" source="params" target="cli">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="cli" target="resources">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="resources" target="tests">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d5" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="1" source="tests" target="pass1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d6" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="tests" target="pass2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d7" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#B5533C;exitX=1;exitY=0.7;entryX=0;entryY=0.5;" edge="1" parent="1" source="tests" target="fail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
