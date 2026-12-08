@@ -1,0 +1,19 @@
+# {{ module.name }}
+
+{{ module.description }}
+
+| Owner | Support |
+| :-- | :-- |
+| {{ custom.owner }} | {{ custom.support }} |
+
+## Parameters
+
+{{ for parameter in module.parameters ~}}
+- `{{ parameter.name }}`{{ if parameter.required }} (required){{ end }}: {{ parameter.description }}
+{{ end ~}}
+
+## Examples
+
+{{ for example in module.usageExamples ~}}
+- {{ example.name }}: {{ example.description }}
+{{ end ~}}

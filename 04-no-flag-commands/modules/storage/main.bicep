@@ -1,5 +1,5 @@
 metadata name = 'Backstage storage account'
-metadata description = 'A storage account with secure defaults, used to demo bicep docs generate.'
+metadata description = 'A storage account with secure defaults: TLS 1.2, HTTPS only, no public blob access.'
 
 @description('Name of the storage account. 3-24 lowercase letters and numbers.')
 @minLength(3)

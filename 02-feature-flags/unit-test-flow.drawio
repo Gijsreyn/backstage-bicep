@@ -1,0 +1,99 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="unit-test-flow" name="Unit test flow">
+    <mxGraphModel dx="1100" dy="400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1100" pageHeight="300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="offline" value="No Azure" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#F3FAF4;strokeColor=#5B9A68;fontColor=#3B6B45;fontSize=14;fontStyle=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="40" width="580" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="azure" value="Azure" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#F1F6FC;strokeColor=#4A7FB8;fontColor=#2F5C8C;fontSize=14;fontStyle=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="640" y="40" width="390" height="170" as="geometry" />
+        </mxCell>
+
+        <mxCell id="write" value="Write" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=18;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="50" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="test" value="bicep test" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5B9A68;strokeColor=#3B6B45;strokeWidth=2;fontSize=18;fontStyle=1;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="240" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="pr" value="Pull request" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=18;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="430" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="whatif" value="what-if" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A7FB8;strokeWidth=2;fontSize=18;fontColor=#1B2A3A;" vertex="1" parent="1">
+          <mxGeometry x="670" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="deploy" value="Deploy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A7FB8;strokeWidth=2;fontSize=18;fontColor=#1B2A3A;" vertex="1" parent="1">
+          <mxGeometry x="860" y="110" width="140" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="write" target="test">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="test" target="pr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="pr" target="whatif">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;" edge="1" parent="1" source="whatif" target="deploy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="loop" value="fails" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#B5533C;dashed=1;curved=1;fontSize=13;fontColor=#B5533C;labelBackgroundColor=#F3FAF4;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="test" target="write">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="76" />
+              <mxPoint x="120" y="76" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Detail: what happens inside bicep test -->
+        <mxCell id="detail" value="Inside bicep test" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#FAFAF7;strokeColor=#8A8F86;fontColor=#4D5A52;fontSize=14;fontStyle=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="270" width="1010" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="zoom" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#8A8F86;dashed=1;dashPattern=2 4;exitX=0.5;exitY=1;entryX=0.287;entryY=0;" edge="1" parent="1" source="test" target="detail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rules" value="&lt;b&gt;naming.bicep&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;assert = the rules&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=17;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="60" y="325" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="inputs" value="&lt;b&gt;main.test.bicep&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;test = the inputs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5B9A68;strokeWidth=2;fontSize=17;fontColor=#1F2D24;" vertex="1" parent="1">
+          <mxGeometry x="60" y="430" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluate" value="&lt;b&gt;Evaluate&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;on your machine&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5B9A68;strokeColor=#3B6B45;strokeWidth=2;fontSize=17;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="400" y="377" width="200" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pass1" value="✓ prodNaming" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF5EC;strokeColor=#5B9A68;strokeWidth=2;fontSize=16;fontColor=#2E5A39;" vertex="1" parent="1">
+          <mxGeometry x="740" y="310" width="250" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pass2" value="✓ devNaming" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF5EC;strokeColor=#5B9A68;strokeWidth=2;fontSize=16;fontColor=#2E5A39;" vertex="1" parent="1">
+          <mxGeometry x="740" y="375" width="250" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="fail" value="✗ failingNaming&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;exit code 1&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBECE8;strokeColor=#B5533C;strokeWidth=2;fontSize=16;fontColor=#8E3B28;" vertex="1" parent="1">
+          <mxGeometry x="740" y="440" width="250" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d1" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;exitX=1;exitY=0.5;entryX=0;entryY=0.3;" edge="1" parent="1" source="rules" target="evaluate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;exitX=1;exitY=0.5;entryX=0;entryY=0.7;" edge="1" parent="1" source="inputs" target="evaluate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="1" source="evaluate" target="pass1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#4D5A52;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="evaluate" target="pass2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d5" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#B5533C;exitX=1;exitY=0.7;entryX=0;entryY=0.5;" edge="1" parent="1" source="evaluate" target="fail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
