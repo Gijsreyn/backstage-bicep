@@ -60,7 +60,7 @@ $env:AZURE_RESOURCE_GROUP  = "rg-backstage-bicep-demo"
 ```
 
 - [ ] Extensions for Demo 3 restored once on venue Wi-Fi (or hotspot): `bicep restore 03-local-deploy/main.bicep`.
-- [ ] Demo 4: `main.snapshot.json` generated (step 4.2) so `--mode validate` has a baseline.
+- [ ] Demo 4: `main.snapshot.json` generated (step 4.4) so `--mode validate` has a baseline. `bicep --help` lists `doc` (not only `docs`). No `README.md` files left in `04-no-flag-commands/modules`.
 - [ ] Demo 5: `./setup.ps1` run in `05-dotnet-tests`, then `dotnet test` run once (downloads the pinned CLI, restores NuGet packages).
 - [ ] Demo 6: PR build installed in a separate folder, PR open in the browser.
 - [ ] Demo 7: PR build installed in `~/.bicep-pr`, alias `bicep-pr` set in the demo terminal, `deploymentModules` is `false` in `07-deployment-modules/bicepconfig.json`.
@@ -215,16 +215,36 @@ bicep local-deploy main.bicepparam
 
 No feature flag needed. Use the standalone `bicep` CLI: `snapshot` does not work through `az bicep`.
 
-### 4.1 Docs from a module
+`bicep doc` left experimental on main on 3 Dec (PR #20631). On main the command is `bicep doc`; `bicep docs` still works with a "renamed" warning. Stable v0.49.2 only knows `bicep docs`. Checked with main `0.50.12 (d1b3f4fa08)`.
+
+### 4.1 Docs from a module (1:00)
 
 ```bash
 cd 04-no-flag-commands
-bicep docs generate ./modules/storage/main.bicep --stdout
+bicep doc generate ./modules/storage/main.bicep --stdout
 ```
 
-**Expect:** Markdown with the module name, description, parameters (with descriptions and allowed values) and outputs. Without `--stdout` it writes `README.md` next to the module.
+**Expect:** Markdown with the module name, description, a "Usage Examples" section, parameters (with descriptions, defaults and allowed values) and outputs.
 
-### 4.2 Snapshot baseline (do this in setup, not on stage)
+Scroll to "Usage Examples" and open `modules/storage/examples/main.bicep` next to it.
+
+**Point to make:** "Every line of this README comes from the module: descriptions, allowed values, length limits. The example is a real Bicep file, so it compiles. An example you type into a README by hand does not."
+
+### 4.2 The whole library (1:00)
+
+```bash
+bicep doc generate --pattern './modules/*/main.bicep'
+```
+
+**Expect:** `README.md` in `modules/storage` and `modules/key-vault`. Show both in the explorer. The key vault one has an "Exported Types" section.
+
+**Point to make:** "Commit these, regenerate them in the pipeline, and `git diff --exit-code` fails the pull request when somebody changed a module and forgot the README. Documentation that cannot go stale."
+
+Delete the two READMEs afterwards (they are in `.gitignore`, so they will not end up in a commit).
+
+Optional, only if asked: `./modules/**/main.bicep` with two stars also gives `examples/` its own README. And step 4 in `04-no-flag-commands/README.md` shows a custom template with an owner and a support channel.
+
+### 4.3 Snapshot baseline (do this in setup, not on stage)
 
 ```bash
 bicep snapshot main.bicepparam --mode overwrite
@@ -232,7 +252,7 @@ bicep snapshot main.bicepparam --mode overwrite
 
 **Expect:** `main.snapshot.json` with the normalized resources.
 
-### 4.3 Snapshot diff (on stage)
+### 4.4 Snapshot diff (on stage)
 
 1. In `main.bicepparam` change `skuName` to `'Standard_ZRS'`.
 2. Run:
@@ -245,7 +265,7 @@ bicep snapshot main.bicepparam --mode validate
 
 3. Change it back afterwards.
 
-### 4.4 Mention only
+### 4.5 Mention only
 
 - `bicep publish-extension`: push your own extension to a registry or the file system.
 - Bicep MCP server: resource schemas, diagnostics, formatting and snapshots for AI agents.

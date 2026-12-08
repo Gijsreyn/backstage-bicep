@@ -424,3 +424,9 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Demo 4: READMEs that bicep doc generate writes during the demo
+04-no-flag-commands/modules/*/README.md
+04-no-flag-commands/modules/*/examples/README.md
+04-no-flag-commands/docs/
+04-no-flag-commands/main.snapshot.json
